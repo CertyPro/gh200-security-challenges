@@ -1,0 +1,51 @@
+# =============================================================================
+# INSECURE EXAMPLE - Lab 03 (third-party action pinning)
+# =============================================================================
+# This workflow is DELIBERATELY INSECURE for teaching purposes, but it is
+# DEFANGED: it runs only on manual dispatch and performs no risky work.
+#
+# WHAT IS WRONG
+# -------------
+# Below, actions/checkout is referenced by the MUTABLE tag `@v4`. Tags are
+# just labels that point at a commit, and they can be moved. If the upstream
+# action (or an attacker who compromised it) moved the tag to malicious code,
+# your next run would execute that code automatically - it would run inside
+# your workflow with access to the GITHUB_TOKEN and any secrets present.
+#
+# For first-party actions like actions/checkout the practical risk is lower,
+# but the PATTERN is what matters: in production you should pin EVERY action,
+# first-party and third-party, to a full 40-character commit SHA.
+#
+# HOW TO FIX
+# ----------
+# Replace the tag with the full commit SHA the tag points to, and keep the
+# human-readable version as a trailing comment so Dependabot can update it:
+#
+#     - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+#
+# A short (7-char) SHA is NOT enough - use the full 40 characters.
+# See secure-example.yml for the correct, SHA-pinned form.
+# =============================================================================
+
+name: Insecure - unpinned action (Lab 03)
+
+on:
+  workflow_dispatch: {}   # manual only, so this never runs noisily
+
+permissions:
+  contents: read          # least privilege - this part is correct
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      # INSECURE: pinned to a movable tag rather than a commit SHA.
+      # In production, pin to a full 40-character SHA (see the comment block).
+      - name: Check out (tag-pinned - insecure pattern)
+        uses: actions/checkout@v4
+
+      - name: Explain the risk
+        run: |
+          echo "The checkout above is pinned to the mutable tag @v4."
+          echo "Tags can be moved to point at different code."
+          echo "Fix: pin to a full 40-char commit SHA with a # version comment."

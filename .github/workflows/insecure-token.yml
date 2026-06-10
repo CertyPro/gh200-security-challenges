@@ -1,0 +1,47 @@
+# =============================================================================
+# INSECURE EXAMPLE - Lab 01 (token permissions)
+# =============================================================================
+# This workflow is DELIBERATELY INSECURE for teaching purposes, but it is
+# DEFANGED: it only echoes harmless text and runs solely on manual dispatch,
+# so it never fires automatically and never leaks anything.
+#
+# WHAT IS WRONG
+# -------------
+# This workflow declares NO `permissions:` block. It therefore inherits the
+# repository default for GITHUB_TOKEN, which on many repositories is read AND
+# write across all scopes (contents, packages, pull-requests, issues, etc.).
+# A CI job that only reads code does not need write access to anything. If any
+# step were compromised (for example a tampered third-party action), it would
+# inherit this over-broad token and could push code or publish packages.
+#
+# HOW TO FIX
+# ----------
+# Add an explicit least-privilege permissions block. For a read-only CI job:
+#
+#     permissions:
+#       contents: read
+#
+# Set it at the workflow level (applies to all jobs) or per job. Grant extra
+# scopes (for example pull-requests: write) ONLY to the specific job that needs
+# them. See the secure-example.yml workflow for the correct pattern.
+# =============================================================================
+
+name: Insecure - no token permissions (Lab 01)
+
+on:
+  workflow_dispatch: {}   # manual only, so this never runs noisily
+
+# NOTE: a correct workflow would declare a least-privilege block here, e.g.
+# permissions:
+#   contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain the risk (no real action taken)
+        run: |
+          echo "This job intentionally declares no permissions block."
+          echo "It relies on the repository default GITHUB_TOKEN scope,"
+          echo "which can be read AND write across all scopes."
+          echo "Fix: add 'permissions: { contents: read }' at the top."

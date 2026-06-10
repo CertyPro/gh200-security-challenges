@@ -1,0 +1,42 @@
+# =============================================================================
+# SECURE REFERENCE - the correct, hardened CI workflow
+# =============================================================================
+# This is the pattern to copy. It demonstrates the GH-200 domain 5.0 controls:
+#
+#   1. Least-privilege token        -> permissions: contents: read (top level)
+#   2. SHA-pinned actions           -> checkout pinned to a full 40-char SHA
+#                                       with a trailing # version comment so
+#                                       Dependabot can keep it updated
+#   3. Safe trigger                 -> runs on pull_request (untrusted code runs
+#                                       WITHOUT secrets or write token) and on
+#                                       manual dispatch. No pull_request_target.
+#   4. No secrets in logs           -> the trivial step echoes nothing sensitive
+#
+# This workflow is valid and is intended to pass.
+# =============================================================================
+
+name: Secure example CI
+
+on:
+  pull_request: {}        # safe: forked PRs run read-only, without secrets
+  workflow_dispatch: {}
+
+# Least privilege at the workflow level. Add scopes per job only when needed.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to a full 40-character commit SHA, not a tag.
+      # The trailing comment records the version for humans and Dependabot.
+      - name: Check out repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Trivial build step
+        run: |
+          echo "Running a harmless build/test placeholder."
+          node --version
+          echo "Token permissions are contents: read only."
+          echo "All actions are pinned to commit SHAs."
