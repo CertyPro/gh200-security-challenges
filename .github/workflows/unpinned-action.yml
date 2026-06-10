@@ -42,7 +42,7 @@ jobs:
       # INSECURE: pinned to a movable tag rather than a commit SHA.
       # In production, pin to a full 40-character SHA (see the comment block).
       - name: Check out (tag-pinned - insecure pattern)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Explain the risk
         run: |
